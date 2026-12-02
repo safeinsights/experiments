@@ -110,25 +110,24 @@ describe('smoke checks', () => {
     })
 
     it("pass Kubernetes' missing image against its known divergence, marked as such", () => {
-        const j = job('missing-image', [...created, 'JOB-PROVISIONING'])
-        const checks = checkJob(scenario('missing-image'), observe(j, { workloadsLeft: 1 }), 60, 'kubernetes')
-        expect(failures(checks)).toEqual([])
-        expect(checks.filter((c) => c.known).map((c) => c.name)).toEqual([
-            'status history',
-            'launched once',
-            'never finishes',
-            'research Job left behind',
+        const j = job('missing-image', [
+            ...created,
+            'JOB-PROVISIONING',
+            'JOB-ERRORED: Container research-container-1 exited with code unknown (ImagePullBackOff)',
         ])
+        const checks = checkJob(scenario('missing-image'), observe(j), 60, 'kubernetes')
+        expect(failures(checks)).toEqual([])
+        expect(checks.filter((c) => c.known).map((c) => c.name)).toEqual(['status history', 'launched once'])
         const lines: string[] = []
         expect(report(checks, (line) => lines.push(line))).toBe(true)
-        expect(lines.at(-1)).toBe('all 5 checks passed (4 of them against a known divergence)')
-        expect(lines.filter((line) => line.includes('KNOWN  missing-image'))).toHaveLength(4)
+        expect(lines.at(-1)).toBe('all 5 checks passed (2 of them against a known divergence)')
+        expect(lines.filter((line) => line.includes('KNOWN  missing-image'))).toHaveLength(2)
     })
 
-    it('fail Kubernetes if the missing image starts being reported like in Docker', () => {
-        const j = job('missing-image', [...created, 'JOB-PROVISIONING', 'JOB-ERRORED: image pull failed'])
-        const checks = checkJob(scenario('missing-image'), observe(j), 60, 'kubernetes')
-        expect(failures(checks)).toEqual(['status history', 'never finishes', 'research Job left behind'])
+    it('fail Kubernetes if the missing image is no longer reported', () => {
+        const j = job('missing-image', [...created, 'JOB-PROVISIONING'])
+        const checks = checkJob(scenario('missing-image'), observe(j, { workloadsLeft: 1 }), 60, 'kubernetes')
+        expect(failures(checks)).toEqual(['status history', 'finished within 60s', 'research Job removed'])
     })
 
     it('keep the Docker expectation for scenarios without a divergence', () => {
