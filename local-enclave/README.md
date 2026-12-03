@@ -157,7 +157,7 @@ to be run by hand before and after a setup-app change, and its output compared. 
 | `missing-image` | the image is not in the registry: launching fails, nothing runs     |
 
 For each job it checks the exact status history (so a failure reported twice, or a status after the
-end, fails), that the job was launched exactly once (or never, for `missing-image`) and never had two
+end, fails), that the job was launched exactly once (or never, for `missing-image` in Docker mode) and never had two
 research containers, that it reached `RUN-COMPLETE` or `JOB-ERRORED` within `--timeout` seconds
 (default 60), that its research container was removed, and what was delivered: the exact
 `results.csv`, or a log with the container's output, or nothing. For the stack it checks that the
@@ -175,8 +175,8 @@ already up.
 research Jobs instead of containers. Where a provider behaves differently today, the scenario in
 `smoke.ts` records that as a known divergence: those checks print `KNOWN` instead of `PASS`, with the
 reason underneath, and still fail if the behaviour changes. Today there is one: in Kubernetes mode
-setup-app never reports a pod that can't pull its image, so `missing-image` stays `JOB-PROVISIONING`
-with its pod in `ErrImagePull` (until `down` deletes the Job).
+the kubelet pulls the image after the Job is accepted, so `missing-image` is launched once and goes
+through `JOB-PROVISIONING` before setup-app reports the pull failure as `JOB-ERRORED`.
 
 ## Kubernetes mode
 
