@@ -112,11 +112,9 @@ export const SCENARIOS: Scenario[] = [
         launches: 0,
         divergences: {
             kubernetes: {
-                why: 'setup-app never reports a pod that cannot pull its image (checkForErroredJobs only looks at terminated containers), so the job stays JOB-PROVISIONING and its pod in ErrImagePull',
-                history: [...CREATED, 'JOB-PROVISIONING'],
+                why: 'the kubelet pulls the image after the Job is accepted, so the job is launched and JOB-PROVISIONING before setup-app reports the pull failure',
+                history: [...CREATED, 'JOB-PROVISIONING', /^JOB-ERRORED: .+/],
                 launches: 1,
-                finishes: false,
-                workloadsLeft: 1,
             },
         },
         artifacts: (o) => [
