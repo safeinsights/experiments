@@ -112,8 +112,8 @@ export function unknownLogins(daysOff: DaysOff, members: string[]) {
 // A developer's workdays from `start` to `end`, counted from their start date when that is later, and the
 // number of days their PTO took off
 export function workdays(start: string, end: string, daysOff: DaysOff, login: string) {
-    const pto = daysOff.pto.get(login.toLowerCase())
-    const started = daysOff.starts.get(login.toLowerCase())
+    const pto = daysOff.pto.get(login)
+    const started = daysOff.starts.get(login)
     const since = started && started > start ? started : undefined
     const open = [...days(since ?? start, end)].filter((day) => {
         const weekday = toDate(day).getUTCDay()
