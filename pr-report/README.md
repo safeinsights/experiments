@@ -8,7 +8,8 @@ Workdays are Monday to Friday minus every other Friday (2026-11-06, 2026-11-20, 
 PTO on the [PR-report-days-off](https://github.com/safeinsights/experiments/wiki/PR-report-days-off) wiki
 page, counted from a developer's start date when that page has one. A deployed copy replaces the
 [PR-report](https://github.com/safeinsights/experiments/wiki/PR-report) wiki page daily at 07:00 Central.
-The teams, excluded logins, target and Friday cycle are constants in [pr-report.ts](pr-report.ts).
+The teams, excluded logins, target and Friday cycle are constants in [pr-report.ts](pr-report.ts). To
+change one, edit the constant and deploy again.
 
 The report never shows PRs or workdays. A developer's line shows the start date and the PTO days that
 were counted for them, so they can check that their entries were applied.
