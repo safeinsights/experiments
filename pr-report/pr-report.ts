@@ -135,12 +135,13 @@ export function renderReport(rows: Row[], start: string, end: string, problems: 
     const below = rows
         .filter((row) => !met(row))
         .sort((a, b) => a.prs / a.workdays - b.prs / b.workdays || byLogin(a, b))
+    // A developer with no workdays meets the target with no PRs, so mark them apart from those who met it
     const lines = [
         ...below.map((row) => line('⚪', row)),
         ...rows
             .filter(met)
             .sort(byLogin)
-            .map((row) => line('✅', row)),
+            .map((row) => line(row.workdays === 0 ? '➖' : '✅', row)),
     ]
     return [
         '# PR report',

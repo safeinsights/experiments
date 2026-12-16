@@ -121,9 +121,15 @@ describe('renderReport', () => {
             '- ⚪ dave: since 2026-11-02, 3 PTO days',
             '- ⚪ Alice',
             '- ✅ bob: 1 PTO day',
-            '- ✅ carol',
+            '- ➖ carol',
         ])
         expect(report).not.toContain('Problems')
+    })
+
+    it('marks a developer with no workdays apart from those who met the target', () => {
+        const report = renderReport([{ login: 'erin', prs: 0, workdays: 0, pto: 20 }], '2026-10-26', '2026-11-22')
+        expect(report).toContain('- ➖ erin: 20 PTO days')
+        expect(report).not.toContain('✅ erin')
     })
 
     it('ends with the days-off entries that were not used', () => {
